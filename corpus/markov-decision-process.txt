@@ -1,0 +1,212 @@
+TITLE: Markov decision process
+SOURCE: https://en.wikipedia.org/wiki/Markov_decision_process
+LICENSE: CC BY-SA 4.0 (Wikipedia contributors)
+RETRIEVED: 2026-12-14
+
+In decision theory, a Markov decision process (MDP) is a mathematical model for sequential decision making when outcomes are uncertain. It is a type of stochastic decision process, and is often solved using the methods of stochastic dynamic programming.
+Originating from operations research in the 1950s, MDPs have since gained recognition in a variety of fields, including ecology, economics, healthcare, telecommunications and reinforcement learning. Reinforcement learning utilizes the MDP framework to model the interaction between a learning agent and its environment. In this framework, the interaction is characterized by states, actions, and rewards. The MDP framework is designed to provide a simplified representation of key elements of artificial intelligence challenges. This modeling framework incorporates the understanding of cause and effect, the management of uncertainty and nondeterminism, and the pursuit of explicit goals.
+The name comes from its connection to Markov chains, a concept developed by the Russian mathematician Andrey Markov. The "Markov" in "Markov decision process" refers to the underlying structure of state transitions that still follow the Markov property. The process is called a "decision process" because it involves making decisions that influence these state transitions, extending the concept of a Markov chain into the realm of decision-making under uncertainty.
+
+
+== Definition ==
+
+A Markov decision process is a 4-tuple (S,A,Pa,Ra), where:
+
+S is a set of states called the state space. The state space may be discrete or continuous, like the set of real numbers.
+A is a set of actions called the action space (alternatively, As is the set of actions available from state s). As for state, this set may be discrete or continuous.
+Pa(s,s′) is the probability that action a in state s at time t will lead to state s′ at time t+1. In general, this probability transition is defined to satisfy Pr⁡(st+1∈S′∣st=s,at=a)=∫S′Pa(s,s′)ds′, for every S′⊆S measurable. In case the state space is discrete, the integral is intended with respect to the counting measure, so that the latter simplifies as  Pa(s,s′)=Pr⁡(st+1=s′∣st=s,at=a); in case S⊆ℝd, the integral is usually intended with respect to the Lebesgue measure.
+Ra(s,s′) is the immediate reward (or expected immediate reward) received after action a is taken to transition from state s to state s′. The reward is in general a random variable.
+A policy function π is a (potentially probabilistic) mapping from state space (S) to action space (A).
+
+
+=== Optimization objective ===
+The goal in a Markov decision process is to find a good "policy" for the decision maker: a function π that specifies the action π(s) that the decision maker will choose when in state s. Once a Markov decision process is combined with a policy in this way, this fixes the action for each state and the resulting combination behaves like a Markov chain (since the action chosen in state s is completely determined by π(s)).
+The objective is to choose a policy π that will maximize some cumulative function of the random rewards, typically the expected discounted sum over a potentially infinite horizon:
+
+E[∑t=0∞γtRat(st,st+1)] (where we choose at=π(st), i.e. actions given by the policy). And the expectation is taken over st+1∼Pat(st,st+1)
+where  γ  is the discount factor satisfying 0≤ γ ≤ 1, which is usually close to 1 (for example, γ=1/(1+r) for some discount rate r). A lower discount factor makes the decision maker more short-sighted, in that it comparatively disregards the effect that following its current policy has at times lying further in the future.
+Another possible, but strictly related, objective that is commonly used is the H−step return. This time, instead of using a discount factor  γ , the agent is interested only in the first H steps of the process, with each reward having the same weight.
+
+E[∑t=0H−1Rat(st,st+1)] (where we choose at=π(st), i.e. actions given by the policy). And the expectation is taken over st+1∼Pat(st,st+1)
+where  H  is the time horizon. Compared to the previous objective, the latter one is more used in Learning Theory.
+A policy that maximizes the function above is called an optimal policy and is usually denoted π∗. A particular MDP may have multiple distinct optimal policies. Because of the Markov property, it can be shown that the optimal policy is a function of the current state, as assumed above. When Ra(s,s′) is deterministic, there will always exist an optimal policy π∗ which is deterministic as well.
+
+
+=== Simulator models ===
+In many cases, it is difficult to represent the transition probability distributions, Pa(s,s′), explicitly. In such cases, a simulator can be used to model the MDP implicitly by providing samples from the transition distributions. One common form of implicit MDP model is an episodic environment simulator that can be started from an initial state and yields a subsequent state and reward every time it receives an action input. In this manner, trajectories of states, actions, and rewards, often called episodes may be produced.
+Another form of simulator is a generative model, a single step simulator that can generate samples of the next state and reward given any state and action. (Note that this is a different meaning from the term generative model in the context of statistical classification.) In algorithms that are expressed using pseudocode, G is often used to represent a generative model. For example, the expression s′,r←G(s,a) might denote the action of sampling from the generative model where s and a are the current state and action, and s′ and r are the new state and reward. Compared to an episodic simulator, a generative model has the advantage that it can yield data from any state, not only those encountered in a trajectory.
+These model classes form a hierarchy of information content: an explicit model trivially yields a generative model through sampling from the distributions, and repeated application of a generative model yields an episodic simulator. In the opposite direction, it is only possible to learn approximate models through regression. The type of model available for a particular MDP plays a significant role in determining which solution algorithms are appropriate. For example, the dynamic programming algorithms described in the next section require an explicit model, and Monte Carlo tree search requires a generative model (or an episodic simulator that can be copied at any state), whereas most reinforcement learning algorithms require only an episodic simulator.
+
+
+== Example ==
+
+An example of MDP is the Pole-Balancing model, which comes from classic control theory.
+In this example, we have
+
+S is the set of ordered tuples (θ,θ˙,x,x˙) given by pole angle, angular velocity, position of the cart and its speed.
+A is {−1,1}, corresponding to applying a force on the left (right) on the cart.
+Pa(s,s′) is the transition of the system, which in this case is going to be deterministic and driven by the laws of mechanics.
+Ra(s,s′) is 1 if the pole is up after the transition, zero otherwise. Therefore, this function only depend on s′ in this specific case.
+
+
+== Algorithms ==
+Solutions for MDPs with finite state and action spaces may be found through a variety of methods such as dynamic programming. The algorithms in this section apply to MDPs with finite state and action spaces and explicitly given transition probabilities and reward functions, but the basic concepts may be extended to handle other problem classes, for example using function approximation. Also, some processes with countably infinite state and action spaces can be exactly reduced to ones with finite state and action spaces.
+The standard family of algorithms to calculate optimal policies for finite state and action MDPs requires storage for two arrays indexed by state: value V, which contains real values, and policy π, which contains actions. At the end of the algorithm, π will contain the solution and V(s) will contain the discounted sum of the rewards to be earned (on average) by following that solution from state s.
+The algorithm has two steps, (1) a value update and (2) a policy update, which are repeated in some order for all the states until no further changes take place.  Both recursively update a new estimation of the optimal policy and state value using an older estimation of those values.
+
+V(s):=∑s′Pπ(s)(s,s′)(Rπ(s)(s,s′)+γV(s′))
+π(s):=argmaxa{∑s′Pa(s,s′)(Ra(s,s′)+γV(s′))}
+Their order depends on the variant of the algorithm; one can also do them for all states at once or state by state, and more often to some states than others. As long as no state is permanently excluded from either of the steps, the algorithm will eventually arrive at the correct solution.
+
+
+=== Notable variants ===
+
+
+==== Value iteration ====
+In value iteration (Bellman 1957), which is also called backward induction,
+the π function is not used; instead, the value of π(s) is calculated within V(s) whenever it is needed. Substituting the calculation of π(s) into the calculation of V(s) gives the combined step;
+
+Vi+1(s):=maxa{∑s′Pa(s,s′)(Ra(s,s′)+γVi(s′))},
+where i is the iteration number. Value iteration starts at i=0 and V0 as a guess of the value function. It then iterates, repeatedly computing Vi+1 for all states s, until V converges with the left-hand side equal to the right-hand side (which is the "Bellman equation" for this problem). Lloyd Shapley's 1953 paper on stochastic games included as a special case the value iteration method for MDPs, but this was recognized only later on.
+Value iteration is guaranteed to converge for γ<1 by the Banach fixed-point theorem.
+
+
+==== Policy iteration ====
+In policy iteration, one first performs Value Determination by solving for V from the linear system described in step one, then performs Policy Improvement by computing π as in step two, then repeats both steps until the policy converges. (Policy iteration was invented by Howard to optimize Sears catalogue mailing, which he had been optimizing using value iteration.)
+Since policy iteration effectively interleaves a linear inverse problem with a nonlinear operation, it may interpreted as a type of relaxation method.
+This variant has the advantage that there is a definite stopping condition. Since there is a unique solution V for each policy π, the algorithm is completed once the Policy Improvement produces the same policy twice consecutively.
+While there are situations where policy iteration may be faster than value iteration (e.g. when the action space is significantly larger than the state space), policy iteration is usually slower than value iteration for a large number of possible states.
+
+
+==== Modified policy iteration ====
+In modified policy iteration (van Nunen 1976; Puterman & Shin 1978), step one is repeated several times, and then step two is performed once. Then step one is again repeated several times and so on.
+
+
+==== Prioritized sweeping ====
+In this variant, the steps are preferentially applied to states which are in some way important – whether based on the algorithm (there were large changes in V or π around those states recently) or based on use (those states are near the starting state, or otherwise of interest to the person or program using the algorithm).
+
+
+=== Computational complexity ===
+Algorithms for finding optimal policies with time complexity polynomial in the size of the problem representation exist for finite MDPs. Thus, decision problems based on MDPs are in computational complexity class P. However, due to the curse of dimensionality, the size of the problem representation is often exponential in the number of state and action variables, limiting exact solution techniques to problems that have a compact representation. In practice, online planning techniques such as Monte Carlo tree search can find useful solutions in larger problems, and, in theory, it is possible to construct online planning algorithms that can find an arbitrarily near-optimal policy with no computational complexity dependence on the size of the state space.
+
+
+== Extensions and generalizations ==
+A Markov decision process is a stochastic game with only one player.
+
+
+=== Partial observability ===
+
+The solution above assumes that the state s is known when action is to be taken; otherwise π(s) cannot be calculated. When this assumption is not true, the problem is called a partially observable Markov decision process or POMDP.
+
+
+=== Constrained Markov decision processes ===
+Constrained Markov decision processes (CMDPS) are extensions to Markov decision process (MDPs). There are three fundamental differences between MDPs and CMDPs.
+
+There are multiple costs incurred after applying an action instead of one.
+CMDPs are solved with linear programs only, and dynamic programming does not work.
+The final policy depends on the starting state.
+The method of Lagrange multipliers applies to CMDPs.
+Many Lagrangian-based algorithms have been developed.
+
+Natural policy gradient primal-dual method.
+There are a number of applications for CMDPs. It has recently been used in motion planning scenarios in robotics.
+
+
+=== Continuous-time Markov decision process ===
+In discrete-time Markov Decision Processes, decisions are made at discrete time intervals. However, for continuous-time Markov decision processes, decisions can be made at any time the decision maker chooses. In comparison to discrete-time Markov decision processes, continuous-time Markov decision processes can better model the decision-making process for a system that has continuous dynamics, i.e., the system dynamics are defined by ordinary differential equations (ODEs). This modelling framework can be applied to areas such as queueing systems, epidemic processes, and population processes.
+Like the discrete-time Markov decision processes, in continuous-time Markov decision processes the agent aims to find the optimal policy that would maximize the expected cumulative reward. The key difference with the standard case is that, due to the continuous nature of the time variable, summation is replaced by an integral:
+
+max⁡Eπ[∫0∞γtr(s(t),π(s(t)))dt|s0]
+where 0≤γ<1.
+
+
+==== Discrete space: Linear programming formulation ====
+If the state space and action space are finite, we could use linear programming to find the optimal policy, which was one of the earliest approaches applied. Here we only consider the ergodic model, which means our continuous-time MDP becomes an ergodic continuous-time Markov chain under a stationary policy. Under this assumption, although the decision maker can make a decision at any time in the current state, there is no benefit in taking multiple actions. It is better to take an action only at the time when system is transitioning from the current state to another state. Under some conditions, if our optimal value function V∗ is independent of state i, we will have the following inequality:
+
+g≥R(i,a)+∑j∈Sq(j∣i,a)h(j)∀i∈S and a∈A(i)
+If there exists a function h, then V¯∗ will be the smallest g satisfying the above equation. In order to find V¯∗, we could use the following linear programming model:
+
+Primal linear program(P-LP)
+Minimizegs.tg−∑j∈Sq(j∣i,a)h(j)≥R(i,a)∀i∈S,a∈A(i)
+Dual linear program(D-LP)
+Maximize∑i∈S∑a∈A(i)R(i,a)y(i,a)s.t.∑i∈S∑a∈A(i)q(j∣i,a)y(i,a)=0∀j∈S,∑i∈S∑a∈A(i)y(i,a)=1,y(i,a)≥0∀a∈A(i) and ∀i∈S
+y(i,a) is a feasible solution to the D-LP if y(i,a) is nonnative and satisfied the constraints in the D-LP problem. A feasible solution y∗(i,a) to the D-LP is said to be an optimal solution if
+
+∑i∈S∑a∈A(i)R(i,a)y∗(i,a)≥∑i∈S∑a∈A(i)R(i,a)y(i,a)
+for all feasible solution y(i,a) to the D-LP. Once we have found the optimal solution y∗(i,a), we can use it to establish the optimal policies.
+
+
+==== Continuous space: Hamilton–Jacobi–Bellman equation ====
+In continuous-time MDP, if the state space and action space are continuous, the optimal criterion could be found by solving the Hamilton–Jacobi–Bellman (HJB) partial differential equation. In order to discuss the HJB equation, we need to reformulate
+our problem
+
+V(s(0),0)=maxa(t)=π(s(t))∫0Tr(s(t),a(t))dt+D[s(T)]s.t.ds(t)dt=f[t,s(t),a(t)]
+D(⋅) is the terminal reward function, s(t) is the system state vector, a(t) is the system control vector we try to find. f(⋅) shows how the state vector changes over time. The Hamilton–Jacobi–Bellman equation is as follows:
+
+0=maxa(r(t,s,a)+∂V(t,s)∂sf(t,s,a))
+We could solve the equation to find the optimal value function V∗, which in turns yield the optimal control at any time t, a(t) through 
+a(t)=argmaxa(r(t,s,a)+∂V∗(t,s)∂sf(t,s,a)).
+
+
+== Reinforcement learning ==
+
+Reinforcement learning is an interdisciplinary area of machine learning and optimal control that has, as main objective, finding an approximately optimal policy for MDPs where transition probabilities and rewards are unknown.
+Reinforcement learning can solve Markov-Decision processes without explicit specification of the transition probabilities which are instead needed to perform policy iteration. In this setting, transition probabilities and rewards must be learned from experience, i.e. by letting an agent interact with the environment for a given number of steps. Both on a theoretical and on a practical level, effort is put in maximizing the sample efficiency, i.e. minimizing the number of samples needed to learn a policy whose performance is ε−close to the optimal one (due to the stochastic nature of the process, learning the optimal policy with a finite number of samples is, in general, impossible).
+
+
+=== Reinforcement Learning for discrete MDPs ===
+For the purpose of this section, it is useful to define a further function, which corresponds to taking the action a and then continuing optimally (or according to whatever policy one currently has):
+
+ Q(s,a)=∑s′Pa(s,s′)(Ra(s,s′)+γV(s′)). 
+While this function is also unknown, experience during learning is based on (s,a) pairs (together with the outcome s′; that is, "I was in state s and I tried doing a and s′ happened"). Thus, one has an array Q and uses experience to update it directly. This is known as Q-learning.
+
+
+== Other scopes ==
+
+
+=== Learning automata ===
+
+Another application of MDP process in machine learning theory is called learning automata. This is also one type of reinforcement learning if the environment is stochastic. The first detail learning automata paper is surveyed by Narendra and Thathachar (1974), which were originally described explicitly as finite-state automata. Similar to reinforcement learning, a learning automata algorithm also has the advantage of solving the problem when probability or rewards are unknown. The difference between learning automata and Q-learning is that the former technique omits the memory of Q-values, but updates the action probability directly to find the learning result. Learning automata is a learning scheme with a rigorous proof of convergence.
+In learning automata theory, a stochastic automaton consists of:
+
+a set x of possible inputs,
+a set Φ = { Φ1, ..., Φs } of possible internal states,
+a set α = { α1, ..., αr } of possible outputs, or actions, with r ≤ s,
+an initial state probability vector p(0) = ≪ p1(0), ..., ps(0) ≫,
+a computable function A which after each time step t generates p(t + 1) from p(t), the current input, and the current state, and
+a function G: Φ → α which generates the output at each time step.
+The states of such an automaton correspond to the states of a "discrete-state discrete-parameter Markov process". At each time step t = 0,1,2,3,..., the automaton reads an input from its environment, updates P(t) to P(t + 1) by A, randomly chooses a successor state according to the probabilities P(t + 1) and outputs the corresponding action. The automaton's environment, in turn, reads the action and sends the next input to the automaton.
+
+
+=== Category theoretic interpretation ===
+Other than the rewards, a Markov decision process (S,A,P) can be understood in terms of Category theory. Namely, let 𝒜 denote the free monoid with generating set A. Let Dist denote the Kleisli category of the Giry monad. Then a functor 𝒜→𝐃𝐢𝐬𝐭 encodes both the set S of states and the probability function P.
+In this way, Markov decision processes could be generalized from monoids (categories with one object) to arbitrary categories. One can call the result (𝒞,F:𝒞→𝐃𝐢𝐬𝐭) a context-dependent Markov decision process, because moving from one object to another in 𝒞 changes the set of available actions and the set of possible states.
+
+
+== Alternative notations ==
+The terminology and notation for MDPs are not entirely settled. There are two main streams — one focuses on maximization problems from contexts like economics, using the terms action, reward, value, and calling the discount factor β or γ, while the other focuses on minimization problems from engineering and navigation, using the terms control, cost, cost-to-go, and calling the discount factor α. In addition, the notation for the transition probability varies.
+
+In addition, transition probability is sometimes written Pr⁡(s,a,s′), Pr⁡(s′∣s,a) or, rarely, ps′s(a).
+
+
+== See also ==
+
+
+== References ==
+
+
+== Sources ==
+Bellman, R. (1957), Dynamic Programming, Princeton University Press, ISBN 978-0-486-42809-3 {{citation}}: ISBN / Date incompatibility (help). Dover paperback edition (2003)
+
+
+== Further reading ==
+Bellman., R. E. (2003) [1957]. Dynamic Programming (Dover paperback ed.). Princeton, NJ: Princeton University Press. ISBN 978-0-486-42809-3.
+Bertsekas, D. (1995). Dynamic Programming and Optimal Control. Vol. 2. MA: Athena.
+Derman, C. (1970). Finite state Markovian decision processes. Academic Press.
+Feinberg, E.A.; Shwartz, A., eds. (2002). Handbook of Markov Decision Processes. Boston, MA: Kluwer. ISBN 978-1-4615-0805-2.
+Guo, X.; Hernández-Lerma, O. (2009). Continuous-Time Markov Decision Processes. Stochastic Modelling and Applied Probability. Springer. ISBN 978-3-642-02546-4.
+Meyn, S. P. (2007). Control Techniques for Complex Networks. Cambridge University Press. ISBN 978-0-521-88441-9. Archived from the original on 19 June 2010. Appendix contains abridged "Meyn & Tweedie". Archived from the original on 18 December 2012.
+Puterman., M. L. (1994). Markov Decision Processes. Wiley.
+Ross, S. M. (1983). Introduction to stochastic dynamic programming (PDF). Academic press. Archived from the original (PDF) on 2022-03-04. Retrieved 2019-01-19.
+Sutton, R. S.; Barto, A. G. (2017). Reinforcement Learning: An Introduction. Cambridge, MA: The MIT Press.
+Tijms., H.C. (2003). A First Course in Stochastic Models. Wiley. ISBN 978-0-470-86428-9.

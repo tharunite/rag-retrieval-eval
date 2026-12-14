@@ -1,0 +1,4 @@
+# Retrieval, embeddings and reranking. Both models are small open models that run
+# locally through onnxruntime; no API key and no GPU are needed.
+fastembed>=0.4
+numpy>=1.24

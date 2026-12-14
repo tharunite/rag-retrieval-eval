@@ -1,0 +1,108 @@
+TITLE: Cross-entropy
+SOURCE: https://en.wikipedia.org/wiki/Cross-entropy
+LICENSE: CC BY-SA 4.0 (Wikipedia contributors)
+RETRIEVED: 2026-12-14
+
+In information theory, the cross-entropy between two probability distributions p and q, over the same underlying set of events, measures the average number of bits needed to identify an event drawn from the set when the coding scheme used for the set is optimized for an estimated probability distribution q, rather than the true distribution p.
+
+
+== Definition ==
+The cross-entropy of the distribution q  relative to a distribution p over a given set is defined as follows:
+H(p,q)=−Ep[log⁡q],
+where Ep[⋅] is the expected value operator with respect to the distribution p.
+The definition may be formulated using the Kullback–Leibler divergence DKL(p∥q), divergence of p from q (also known as the relative entropy of p with respect to q).
+H(p,q)=H(p)+DKL(p∥q),
+where H(p) is the entropy of p.
+For discrete probability distributions p and q with the same support 𝒳, this means
+
+The situation for continuous distributions is analogous. We have to assume that p and q are absolutely continuous with respect to some reference measure r (usually r is a Lebesgue measure on a Borel σ-algebra). Let P and Q be probability density functions of p and q with respect to r. Then
+−∫𝒳P(x)log⁡Q(x)dx=Ep[−log⁡Q],
+and therefore
+
+NB: The notation H(p,q) is also used for a different concept, the joint entropy of p and q.
+
+
+== Motivation ==
+In information theory, the Kraft–McMillan theorem establishes that any directly decodable coding scheme for coding a message to identify one value xi out of a set of possibilities {x1,…,xn} can be seen as representing an implicit probability distribution q(xi)=(12)ℓi over {x1,…,xn}, where ℓi is the length of the code for xi in bits. Therefore, cross-entropy can be interpreted as the expected message-length per datum when a wrong distribution q is assumed while the data actually follows a distribution p. That is why the expectation is taken over the true probability distribution p and not q. Indeed the expected message-length under the true distribution p is
+Ep[ℓ]=−Ep[ln⁡q(x)ln⁡(2)]=−Ep[log2q(x)]=−∑xip(xi)log2q(xi)=−∑xp(x)log2q(x)=H(p,q).
+
+
+== Estimation ==
+There are many situations where cross-entropy needs to be measured but the distribution of p is unknown. An example is language modeling, where a model is created based on a training set T, and then its cross-entropy is measured on a test set to assess how accurate the model is in predicting the test data. In this example, p is the true distribution of words in any corpus, and q is the distribution of words as predicted by the model. Since the true distribution is unknown, cross-entropy cannot be directly calculated. In these cases, an estimate of cross-entropy is calculated using the following formula:
+H(T,q)=−∑i=1N1Nlog2q(xi)
+where N is the size of the test set, and q(x) is the probability of event x estimated from the training set. In other words, q(xi) is the probability estimate of the model that the i-th word of the text is xi. The sum is averaged over the N words of the test. This is a Monte Carlo estimate of the true cross-entropy, where the test set is treated as samples from p(x).
+
+
+== Relation to maximum likelihood ==
+The cross entropy arises in classification problems when introducing a logarithm in the guise of the log-likelihood function.
+This section concerns the estimation of the probabilities of different discrete outcomes. To this end, denote a parametrized family of distributions by qθ, with θ subject to the optimization effort. Consider a given finite sequence of N values xi from a training set, obtained from conditionally independent sampling. The likelihood assigned to any considered parameter θ of the model is then given by the product over all probabilities qθ(X=xi).
+Repeated occurrences are possible, leading to equal factors in the product. If the count of occurrences of the value equal to x is denoted by #x, then the frequency of that value equals #x/N. If p(X=x) is the underlying probability distribution, for large  N we expect p(X=x)≈#x/N, by the law of large numbers.
+Writing our likelihood function as the product of observations from the distribution qθ:
+ℒ(θ;𝐱)=∏iqθ(X=xi)=∏xqθ(X=x)#x≈∏xqθ(X=x)N⋅p(X=x)=exp⁡log⁡[∏xqθ(X=x)N⋅p(X=x)]=exp⁡(∑xN⋅p(X=x)log⁡qθ(X=x)),
+where we have used the calculation rules for the logarithm in the final line. Notice how the exponent contains a −H(p,qθ) term. Taking the logarithm of both sides gives:
+log⁡ℒ(θ;𝐱)=−N⋅H(p,qθ).
+Since the logarithm is a monotonically increasing function, the maximizing value of  θ is unaffected by this final step. Similarly, the maximizing value of  θ is unaffected by the factor of N. So we observe that the likelihood maximization amounts to minimization of the cross-entropy.
+
+
+== Cross-entropy minimization ==
+
+Cross-entropy minimization is frequently used in optimization and rare-event probability estimation. When comparing a distribution q against a fixed reference distribution p, cross-entropy and KL divergence are identical up to an additive constant (since p is fixed): According to the Gibbs' inequality,  both take on their minimal values when p=q, which is 0 for KL divergence, and H(p) for cross-entropy. In the engineering literature, the principle of minimizing KL divergence (Kullback's "Principle of Minimum Discrimination Information") is often called the Principle of Minimum Cross-Entropy (MCE), or Minxent.
+However, as discussed in the article Kullback–Leibler divergence, sometimes the distribution q is the fixed prior reference distribution, and the distribution p is optimized to be as close to q as possible, subject to some constraint. In this case the two minimizations are not equivalent. This has led to some ambiguity in the literature, with some authors attempting to resolve the inconsistency by restating cross-entropy to be DKL(p∥q), rather than H(p,q). In fact, cross-entropy is another name for relative entropy; see Cover and Thomas  and Good. On the other hand, H(p,q) does not agree with the literature and can be misleading.
+
+
+== Cross-entropy loss function and logistic regression ==
+Cross-entropy can be used to define a loss function in machine learning and optimization. Mao, Mohri, and Zhong (2023) give an extensive analysis of the properties of the family of cross-entropy loss functions in machine learning, including theoretical learning guarantees and extensions to adversarial learning. The true probability pi is the true label, and the given distribution qi is the predicted value of the current model. This is also known as the log loss (or logarithmic loss or logistic loss); the terms "log loss" and "cross-entropy loss" are used interchangeably.
+More specifically, consider a binary regression model which can be used to classify observations into two possible classes (often simply labelled 0 and 1). The output of the model for a given observation, given a vector of input features x, can be interpreted as a probability, which serves as the basis for classifying the observation. In logistic regression, the probability is modeled using the logistic function g(z)=1/(1+e−z) where z is some function of the input vector x, commonly just a linear function. The probability of the output y=1 is given by
+qy=1=ŷ≡g(𝐰⋅𝐱)=11+e−𝐰⋅𝐱,
+where the vector of weights 𝐰 is optimized through some appropriate algorithm such as gradient descent. Similarly, the complementary probability of finding the output y=0 is simply given by
+qy=0=1−ŷ.
+Having set up our notation, p∈{y,1−y} and q∈{ŷ,1−ŷ}, we can use cross-entropy to get a measure of dissimilarity between p and q:
+H(p,q)=−∑mpmlog⁡qm=−ylog⁡ŷ−(1−y)log⁡(1−ŷ).
+
+Logistic regression typically optimizes the log loss for all the observations on which it is trained, which is the same as optimizing the average cross-entropy in the sample. Other loss functions that penalize errors differently can be also used for training, resulting in models with different final test accuracy. For example, suppose we have N samples with each sample indexed by n=1,…,N. The average of the loss function is then given by
+J(𝐰)=1N∑i=1NH(pi,qi)=−1N∑i=1N [yilog⁡ŷi+(1−yi)log⁡(1−ŷi)],
+where ŷi≡g(𝐰⋅𝐱i)=1/(1+e−𝐰⋅𝐱i), with g(z) as the logistic function as before.
+
+
+== Relation to linear regression ==
+The gradient of the cross-entropy loss for logistic regression is equal to the gradient of the squared-error loss for linear regression (up to a constant factor). To see this, define
+X≡(1x11…x1p1x21⋯x2p⋮⋮⋮1xN1⋯xNp)∈ℝN×(p+1),
+yî=g(𝐰⋅Xi)=11+exp⁡(−w0−w1xi1−⋯−wpxip),
+L(𝐰)≡−∑i=1N[yiln⁡ŷi+(1−yi)ln⁡(1−ŷi)].
+Then we have the result
+∇𝐰L(𝐰)=X𝖳(𝐲̂−𝐲).
+Proof: For any ŷi we have
+∂∂w0ln⁡ŷi=∂∂w0ln⁡11+e−w0+k0=e−w0+k01+e−w0+k0=1−ŷi,
+∂∂w0ln⁡(1−ŷi)=∂∂w0ln⁡(1−11+e−w0+k0)=−11+e−w0+k0=−ŷi
+and thus
+∂L∂w0=−∑i=1N[yi(1−ŷi)−(1−yi)ŷi]=−∑i=1N[yi−ŷi]=∑i=1NXi0(ŷi−yi).
+Similarly, for any ŷi and j=1,…,p we have
+∂∂wjln⁡ŷi=∂∂wjln⁡11+e−wjxij+kj=xije−wjxij+kj1+e−wjxij+kj=xij(1−ŷi),
+∂∂wjln⁡(1−ŷi)=∂∂wjln⁡[1−11+e−wjxij+kj]=−xij1+e−wjxij+kj=−xijŷi
+and thus
+∂L∂wj=−∑i=1Nxij[yi(1−ŷi)−(1−yi)ŷi]=∑i=1NXij(ŷi−yi).
+Put together, we obtain the desired result. Note that here we used the natural logarithm ln instead of log (canonically log2) in the loss function L. This merely changes the result by a factor of log(e) though. Moreover, for all i we reused k0:=−∑l=1pwlxil and kj:=−w0−∑l≠jwlxil as constants w.r.t. each wj.
+
+
+== Amended cross-entropy ==
+It may be beneficial to train an ensemble of models that have diversity, such that when they are combined, their predictive accuracy is augmented.
+Assuming a simple ensemble of K classifiers is assembled via averaging the outputs, then the amended cross-entropy is given by
+ek=H(p,qk)−λK∑j≠kH(qj,qk)
+where ek is the cost function of the kth classifier, qk is the output probability of the kth classifier, p is the true probability to be estimated, and λ is a parameter between 0 and 1 that defines the 'diversity' that we would like to establish among the ensemble. When λ=0 we want each classifier to do its best regardless of the ensemble and when λ=1 we would like the classifier to be as diverse as possible.
+
+
+== See also ==
+Cross-entropy method
+Logistic regression
+Conditional entropy
+Kullback–Leibler divergence
+Maximum-likelihood estimation
+Mutual information
+Perplexity
+
+
+== References ==
+
+
+== Further reading ==
+de Boer, Kroese, D.P., Mannor, S. and Rubinstein, R.Y. (2005). A tutorial on the cross-entropy method. Annals of Operations Research 134 (1), 19–67.

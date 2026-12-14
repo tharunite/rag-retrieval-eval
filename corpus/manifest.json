@@ -1,0 +1,416 @@
+[
+ {
+  "doc_id": "adam-optimization-algorithm",
+  "title": "Stochastic gradient descent",
+  "url": "https://en.wikipedia.org/wiki/Stochastic_gradient_descent",
+  "chars": 27439
+ },
+ {
+  "doc_id": "alphago",
+  "title": "AlphaGo",
+  "url": "https://en.wikipedia.org/wiki/AlphaGo",
+  "chars": 28037
+ },
+ {
+  "doc_id": "attention-machine-learning",
+  "title": "Attention (machine learning)",
+  "url": "https://en.wikipedia.org/wiki/Attention_%28machine_learning%29",
+  "chars": 17878
+ },
+ {
+  "doc_id": "autoencoder",
+  "title": "Autoencoder",
+  "url": "https://en.wikipedia.org/wiki/Autoencoder",
+  "chars": 23560
+ },
+ {
+  "doc_id": "backpropagation",
+  "title": "Backpropagation",
+  "url": "https://en.wikipedia.org/wiki/Backpropagation",
+  "chars": 27443
+ },
+ {
+  "doc_id": "batch-normalization",
+  "title": "Batch normalization",
+  "url": "https://en.wikipedia.org/wiki/Batch_normalization",
+  "chars": 21037
+ },
+ {
+  "doc_id": "bert-language-model",
+  "title": "BERT (language model)",
+  "url": "https://en.wikipedia.org/wiki/BERT_%28language_model%29",
+  "chars": 16783
+ },
+ {
+  "doc_id": "bias-variance-tradeoff",
+  "title": "Bias\u2013variance tradeoff",
+  "url": "https://en.wikipedia.org/wiki/Bias%E2%80%93variance_tradeoff",
+  "chars": 15166
+ },
+ {
+  "doc_id": "byte-pair-encoding",
+  "title": "Byte-pair encoding",
+  "url": "https://en.wikipedia.org/wiki/Byte-pair_encoding",
+  "chars": 5114
+ },
+ {
+  "doc_id": "collaborative-filtering",
+  "title": "Collaborative filtering",
+  "url": "https://en.wikipedia.org/wiki/Collaborative_filtering",
+  "chars": 23002
+ },
+ {
+  "doc_id": "conditional-random-field",
+  "title": "Conditional random field",
+  "url": "https://en.wikipedia.org/wiki/Conditional_random_field",
+  "chars": 8999
+ },
+ {
+  "doc_id": "confusion-matrix",
+  "title": "Confusion matrix",
+  "url": "https://en.wikipedia.org/wiki/Confusion_matrix",
+  "chars": 9345
+ },
+ {
+  "doc_id": "contrastive-learning",
+  "title": "Self-supervised learning",
+  "url": "https://en.wikipedia.org/wiki/Self-supervised_learning",
+  "chars": 12078
+ },
+ {
+  "doc_id": "convolutional-neural-network",
+  "title": "Convolutional neural network",
+  "url": "https://en.wikipedia.org/wiki/Convolutional_neural_network",
+  "chars": 60017
+ },
+ {
+  "doc_id": "cosine-similarity",
+  "title": "Cosine similarity",
+  "url": "https://en.wikipedia.org/wiki/Cosine_similarity",
+  "chars": 12101
+ },
+ {
+  "doc_id": "cross-entropy",
+  "title": "Cross-entropy",
+  "url": "https://en.wikipedia.org/wiki/Cross-entropy",
+  "chars": 11001
+ },
+ {
+  "doc_id": "decision-tree-learning",
+  "title": "Decision tree learning",
+  "url": "https://en.wikipedia.org/wiki/Decision_tree_learning",
+  "chars": 25441
+ },
+ {
+  "doc_id": "diffusion-model",
+  "title": "Diffusion model",
+  "url": "https://en.wikipedia.org/wiki/Diffusion_model",
+  "chars": 44437
+ },
+ {
+  "doc_id": "dropout-neural-networks",
+  "title": "Dropout (neural networks)",
+  "url": "https://en.wikipedia.org/wiki/Dropout_%28neural_networks%29",
+  "chars": 5114
+ },
+ {
+  "doc_id": "f1-score",
+  "title": "F-score",
+  "url": "https://en.wikipedia.org/wiki/F-score",
+  "chars": 7949
+ },
+ {
+  "doc_id": "gated-recurrent-unit",
+  "title": "Gated recurrent unit",
+  "url": "https://en.wikipedia.org/wiki/Gated_recurrent_unit",
+  "chars": 3111
+ },
+ {
+  "doc_id": "generative-adversarial-network",
+  "title": "Generative adversarial network",
+  "url": "https://en.wikipedia.org/wiki/Generative_adversarial_network",
+  "chars": 42477
+ },
+ {
+  "doc_id": "gradient-boosting",
+  "title": "Gradient boosting",
+  "url": "https://en.wikipedia.org/wiki/Gradient_boosting",
+  "chars": 14993
+ },
+ {
+  "doc_id": "gradient-descent",
+  "title": "Gradient descent",
+  "url": "https://en.wikipedia.org/wiki/Gradient_descent",
+  "chars": 21090
+ },
+ {
+  "doc_id": "hidden-markov-model",
+  "title": "Hidden Markov model",
+  "url": "https://en.wikipedia.org/wiki/Hidden_Markov_model",
+  "chars": 27261
+ },
+ {
+  "doc_id": "hierarchical-navigable-small-world",
+  "title": "Hierarchical navigable small world",
+  "url": "https://en.wikipedia.org/wiki/Hierarchical_navigable_small_world",
+  "chars": 5367
+ },
+ {
+  "doc_id": "inverted-index",
+  "title": "Inverted index",
+  "url": "https://en.wikipedia.org/wiki/Inverted_index",
+  "chars": 4060
+ },
+ {
+  "doc_id": "k-means-clustering",
+  "title": "K-means clustering",
+  "url": "https://en.wikipedia.org/wiki/K-means_clustering",
+  "chars": 41084
+ },
+ {
+  "doc_id": "k-nearest-neighbors-algorithm",
+  "title": "K-nearest neighbors algorithm",
+  "url": "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm",
+  "chars": 19475
+ },
+ {
+  "doc_id": "large-language-model",
+  "title": "Large language model",
+  "url": "https://en.wikipedia.org/wiki/Large_language_model",
+  "chars": 58042
+ },
+ {
+  "doc_id": "latent-semantic-analysis",
+  "title": "Latent semantic analysis",
+  "url": "https://en.wikipedia.org/wiki/Latent_semantic_analysis",
+  "chars": 33056
+ },
+ {
+  "doc_id": "layer-normalization",
+  "title": "Normalization (machine learning)",
+  "url": "https://en.wikipedia.org/wiki/Normalization_%28machine_learning%29",
+  "chars": 17007
+ },
+ {
+  "doc_id": "learning-to-rank",
+  "title": "Learning to rank",
+  "url": "https://en.wikipedia.org/wiki/Learning_to_rank",
+  "chars": 12932
+ },
+ {
+  "doc_id": "logistic-regression",
+  "title": "Logistic regression",
+  "url": "https://en.wikipedia.org/wiki/Logistic_regression",
+  "chars": 77165
+ },
+ {
+  "doc_id": "long-short-term-memory",
+  "title": "Long short-term memory",
+  "url": "https://en.wikipedia.org/wiki/Long_short-term_memory",
+  "chars": 15246
+ },
+ {
+  "doc_id": "machine-translation",
+  "title": "Machine translation",
+  "url": "https://en.wikipedia.org/wiki/Machine_translation",
+  "chars": 28619
+ },
+ {
+  "doc_id": "markov-decision-process",
+  "title": "Markov decision process",
+  "url": "https://en.wikipedia.org/wiki/Markov_decision_process",
+  "chars": 23174
+ },
+ {
+  "doc_id": "mean-reciprocal-rank",
+  "title": "Mean reciprocal rank",
+  "url": "https://en.wikipedia.org/wiki/Mean_reciprocal_rank",
+  "chars": 1419
+ },
+ {
+  "doc_id": "mixture-of-experts",
+  "title": "Mixture of experts",
+  "url": "https://en.wikipedia.org/wiki/Mixture_of_experts",
+  "chars": 20607
+ },
+ {
+  "doc_id": "monte-carlo-tree-search",
+  "title": "Monte Carlo tree search",
+  "url": "https://en.wikipedia.org/wiki/Monte_Carlo_tree_search",
+  "chars": 17107
+ },
+ {
+  "doc_id": "naive-bayes-classifier",
+  "title": "Naive Bayes classifier",
+  "url": "https://en.wikipedia.org/wiki/Naive_Bayes_classifier",
+  "chars": 28054
+ },
+ {
+  "doc_id": "named-entity-recognition",
+  "title": "Named-entity recognition",
+  "url": "https://en.wikipedia.org/wiki/Named-entity_recognition",
+  "chars": 13538
+ },
+ {
+  "doc_id": "normalized-discounted-cumulative-gain",
+  "title": "Discounted cumulative gain",
+  "url": "https://en.wikipedia.org/wiki/Discounted_cumulative_gain",
+  "chars": 8687
+ },
+ {
+  "doc_id": "okapi-bm25",
+  "title": "Okapi BM25",
+  "url": "https://en.wikipedia.org/wiki/Okapi_BM25",
+  "chars": 5537
+ },
+ {
+  "doc_id": "overfitting",
+  "title": "Overfitting",
+  "url": "https://en.wikipedia.org/wiki/Overfitting",
+  "chars": 16118
+ },
+ {
+  "doc_id": "perplexity",
+  "title": "Perplexity",
+  "url": "https://en.wikipedia.org/wiki/Perplexity",
+  "chars": 6455
+ },
+ {
+  "doc_id": "policy-gradient-method",
+  "title": "Policy gradient method",
+  "url": "https://en.wikipedia.org/wiki/Policy_gradient_method",
+  "chars": 17707
+ },
+ {
+  "doc_id": "precision-and-recall",
+  "title": "Precision and recall",
+  "url": "https://en.wikipedia.org/wiki/Precision_and_recall",
+  "chars": 20176
+ },
+ {
+  "doc_id": "principal-component-analysis",
+  "title": "Principal component analysis",
+  "url": "https://en.wikipedia.org/wiki/Principal_component_analysis",
+  "chars": 66596
+ },
+ {
+  "doc_id": "proximal-policy-optimization",
+  "title": "Proximal policy optimization",
+  "url": "https://en.wikipedia.org/wiki/Proximal_policy_optimization",
+  "chars": 10506
+ },
+ {
+  "doc_id": "q-learning",
+  "title": "Q-learning",
+  "url": "https://en.wikipedia.org/wiki/Q-learning",
+  "chars": 15497
+ },
+ {
+  "doc_id": "random-forest",
+  "title": "Random forest",
+  "url": "https://en.wikipedia.org/wiki/Random_forest",
+  "chars": 23464
+ },
+ {
+  "doc_id": "receiver-operating-characteristic",
+  "title": "Receiver operating characteristic",
+  "url": "https://en.wikipedia.org/wiki/Receiver_operating_characteristic",
+  "chars": 31027
+ },
+ {
+  "doc_id": "recommender-system",
+  "title": "Recommender system",
+  "url": "https://en.wikipedia.org/wiki/Recommender_system",
+  "chars": 49320
+ },
+ {
+  "doc_id": "recurrent-neural-network",
+  "title": "Recurrent neural network",
+  "url": "https://en.wikipedia.org/wiki/Recurrent_neural_network",
+  "chars": 34309
+ },
+ {
+  "doc_id": "regularization-mathematics",
+  "title": "Regularization (mathematics)",
+  "url": "https://en.wikipedia.org/wiki/Regularization_%28mathematics%29",
+  "chars": 18145
+ },
+ {
+  "doc_id": "reinforcement-learning",
+  "title": "Reinforcement learning",
+  "url": "https://en.wikipedia.org/wiki/Reinforcement_learning",
+  "chars": 36757
+ },
+ {
+  "doc_id": "retrieval-augmented-generation",
+  "title": "Retrieval-augmented generation",
+  "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+  "chars": 12661
+ },
+ {
+  "doc_id": "sentiment-analysis",
+  "title": "Sentiment analysis",
+  "url": "https://en.wikipedia.org/wiki/Sentiment_analysis",
+  "chars": 28896
+ },
+ {
+  "doc_id": "softmax-function",
+  "title": "Softmax function",
+  "url": "https://en.wikipedia.org/wiki/Softmax_function",
+  "chars": 19087
+ },
+ {
+  "doc_id": "speech-recognition",
+  "title": "Speech recognition",
+  "url": "https://en.wikipedia.org/wiki/Speech_recognition",
+  "chars": 42607
+ },
+ {
+  "doc_id": "stochastic-gradient-descent",
+  "title": "Stochastic gradient descent",
+  "url": "https://en.wikipedia.org/wiki/Stochastic_gradient_descent",
+  "chars": 27439
+ },
+ {
+  "doc_id": "support-vector-machine",
+  "title": "Support vector machine",
+  "url": "https://en.wikipedia.org/wiki/Support_vector_machine",
+  "chars": 33391
+ },
+ {
+  "doc_id": "tf-idf",
+  "title": "Tf\u2013idf",
+  "url": "https://en.wikipedia.org/wiki/Tf%E2%80%93idf",
+  "chars": 13131
+ },
+ {
+  "doc_id": "transformer-deep-learning-architecture",
+  "title": "Transformer (deep learning)",
+  "url": "https://en.wikipedia.org/wiki/Transformer_%28deep_learning%29",
+  "chars": 47932
+ },
+ {
+  "doc_id": "variational-autoencoder",
+  "title": "Variational autoencoder",
+  "url": "https://en.wikipedia.org/wiki/Variational_autoencoder",
+  "chars": 12848
+ },
+ {
+  "doc_id": "vector-database",
+  "title": "Vector database",
+  "url": "https://en.wikipedia.org/wiki/Vector_database",
+  "chars": 3933
+ },
+ {
+  "doc_id": "word-embedding",
+  "title": "Word embedding",
+  "url": "https://en.wikipedia.org/wiki/Word_embedding",
+  "chars": 10185
+ },
+ {
+  "doc_id": "word2vec",
+  "title": "Word2Vec",
+  "url": "https://en.wikipedia.org/wiki/Word2Vec",
+  "chars": 20205
+ }
+]

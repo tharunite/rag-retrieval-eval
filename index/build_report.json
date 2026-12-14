@@ -1,0 +1,15 @@
+{
+  "documents": 69,
+  "chunks": 1785,
+  "avg_chunk_tokens": 163.2,
+  "max_chunk_tokens": 182,
+  "vocabulary": 11153,
+  "bm25_avg_doc_len": 108.7,
+  "target_tokens": 180,
+  "overlap_tokens": 40,
+  "corpus_chars": 1533231,
+  "dense_model": "BAAI/bge-small-en-v1.5",
+  "dense_dim": 384,
+  "dense_rows": 1785,
+  "total_seconds": 0.7
+}

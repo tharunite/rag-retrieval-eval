@@ -1,0 +1,64 @@
+TITLE: Gated recurrent unit
+SOURCE: https://en.wikipedia.org/wiki/Gated_recurrent_unit
+LICENSE: CC BY-SA 4.0 (Wikipedia contributors)
+RETRIEVED: 2026-12-14
+
+In artificial neural networks, the gated recurrent unit (GRU) is a gating mechanism used in recurrent neural networks, introduced in 2014 by Kyunghyun Cho et al. The GRU is like a long short-term memory (LSTM) with a gating mechanism to input or forget certain features, but lacks a context vector or output gate, resulting in fewer parameters than LSTM. 
+GRU's performance on certain tasks of polyphonic music modeling, speech signal modeling and natural language processing was found to be similar to that of LSTM. GRUs showed that gating is indeed helpful in general, and Bengio's team came to no concrete conclusion on which of the two gating units was better.
+
+
+== Architecture ==
+There are several variations on the full gated unit, with gating done using the previous hidden state and the bias in various combinations, and a simplified form called minimal gated unit.
+In the following, the operator ⊙ denotes the Hadamard product.
+
+
+=== Fully gated unit ===
+
+Initially, for t=0, the output vector is h0=0. 
+
+zt=σ(Wzxt+Uzht−1+bz)rt=σ(Wrxt+Urht−1+br)ĥt=ϕ(Whxt+Uh(rt⊙ht−1)+bh)ht=(1−zt)⊙ht−1+zt⊙ĥt
+Variables (d denotes the number of input features and e the number of output features):
+
+xt∈ℝd: input vector
+ht∈ℝe: output vector
+ĥt∈ℝe: candidate activation vector
+zt∈(0,1)e: update gate vector
+rt∈(0,1)e: reset gate vector
+W∈ℝe×d, U∈ℝe×e and b∈ℝe: parameter matrices and vector which need to be learned during training
+Activation functions
+
+σ: The original is a logistic function.
+ϕ: The original is a hyperbolic tangent.
+Alternative activation functions are possible, provided that σ(x)∈[0,1].
+
+Alternate forms can be created by changing zt and rt
+
+Type 1: each gate depends only on the previous hidden state and the bias.
+zt=σ(Uzht−1+bz)rt=σ(Urht−1+br)
+Type 2: each gate depends only on  the previous hidden state.
+zt=σ(Uzht−1)rt=σ(Urht−1)
+Type 3: each gate is computed using only the bias.
+zt=σ(bz)rt=σ(br)
+
+
+=== Minimal gated unit ===
+The minimal gated unit (MGU) is similar to the fully gated unit, except the update and reset gate vector is merged into a forget gate. This also implies that the equation for the output vector must be changed:
+
+ft=σ(Wfxt+Ufht−1+bf)ĥt=ϕ(Whxt+Uh(ft⊙ht−1)+bh)ht=(1−ft)⊙ht−1+ft⊙ĥt
+Variables
+
+xt: input vector
+ht: output vector
+ĥt: candidate activation vector
+ft: forget vector
+W, U and b: parameter matrices and vector
+
+
+=== Light gated recurrent unit ===
+The light gated recurrent unit (LiGRU) removes the reset gate altogether, replaces tanh with the ReLU activation, and applies batch normalization (BN):
+
+zt=σ(BN⁡(Wzxt)+Uzht−1)h~t=ReLU⁡(BN⁡(Whxt)+Uhht−1)ht=zt⊙ht−1+(1−zt)⊙h~t
+LiGRU has been studied from a Bayesian perspective. This analysis yielded a variant called light Bayesian recurrent unit (LiBRU), which showed slight improvements over the LiGRU on speech recognition tasks.
+
+
+== References ==

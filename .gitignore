@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.model_cache/
+index/dense_vectors.npy
+index/chunks.jsonl
+index/parts/

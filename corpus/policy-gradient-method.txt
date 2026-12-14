@@ -1,0 +1,145 @@
+TITLE: Policy gradient method
+SOURCE: https://en.wikipedia.org/wiki/Policy_gradient_method
+LICENSE: CC BY-SA 4.0 (Wikipedia contributors)
+RETRIEVED: 2026-12-14
+
+Policy gradient methods are a class of reinforcement learning algorithms and a sub-class of policy optimization methods. Unlike value-based methods which learn a value function to derive a policy, policy optimization methods directly learn a policy function π that selects actions without consulting a value function. For policy gradient to apply, the policy function πθ is parameterized by a differentiable parameter θ.
+
+
+== Overview ==
+In policy-based RL, the actor is a parameterized policy function πθ, where θ are the parameters of the actor. The actor takes as argument the state of the environment s and produces a probability distribution πθ(⋅∣s).
+If the action space is discrete, then ∑aπθ(a∣s)=1. If the action space is continuous, then ∫aπθ(a∣s)da=1.
+The goal of policy optimization is to find some θ that maximizes the expected episodic reward J(θ):J(θ)=𝔼πθ[∑t=0TγtRt|S0=s0]where γ is the discount factor, Rt is the reward at step t, s0 is the starting state, and T is the time-horizon (which can be infinite).
+The policy gradient is defined as ∇θJ(θ). Different policy gradient methods stochastically estimate the policy gradient in different ways. The goal of any policy gradient method is to iteratively maximize J(θ) by gradient ascent. Since the key part of any policy gradient method is the stochastic estimation of the policy gradient, they are also studied under the title of "Monte Carlo gradient estimation".
+
+
+== REINFORCE ==
+
+
+=== Policy gradient ===
+The REINFORCE algorithm, introduced by Ronald J. Williams in 1992, was the first policy gradient method. It is based on the identity for the policy gradient∇θJ(θ)=𝔼πθ[∑t=0T∇θln⁡πθ(At∣St)∑t=0T(γtRt)|S0=s0] which can be improved via the "causality trick", i.e. by only weighting each action by rewards from that timestep onward,∇θJ(θ)=𝔼πθ[∑t=0T∇θln⁡πθ(At∣St)∑τ=tT(γτRτ)|S0=s0]
+
+Thus, we have an unbiased estimator of the policy gradient:∇θJ(θ)≈1N∑n=1N[∑t=0T∇θln⁡πθ(At,n∣St,n)∑τ=tT(γτ−tRτ,n)]where the index n ranges over N rollout trajectories using the policy πθ.
+The score function ∇θln⁡πθ(At∣St) can be interpreted as the direction in the parameter space that increases the probability of taking action At in state St. The policy gradient, then, is a weighted average of all possible directions to increase the probability of taking any action in any state, but weighted by reward signals, so that if taking a certain action in a certain state is associated with high reward, then that direction would be highly reinforced, and vice versa.
+
+
+=== Algorithm ===
+The REINFORCE algorithm is a loop:
+
+Rollout N trajectories in the environment, using πθt as the policy function.
+Compute the policy gradient estimation: gi←1N∑n=1N[∑t=0T∇θtln⁡πθ(At,n∣St,n)∑τ=tT(γτRτ,n)]
+Update the policy by gradient ascent: θi+1←θi+αigi
+Here, αi is the learning rate at update step i.
+
+
+== Variance reduction ==
+REINFORCE is an on-policy algorithm, meaning that the trajectories used for the update must be sampled from the current policy πθ. This can lead to high variance in the updates, as the returns R(τ) can vary significantly between trajectories. Many variants of REINFORCE have been introduced, under the title of variance reduction.
+
+
+=== REINFORCE with baseline ===
+A common way for reducing variance is the REINFORCE with baseline algorithm, based on the following identity:∇θJ(θ)=𝔼πθ[∑t=0T∇θln⁡πθ(At|St)(∑τ=tT(γτRτ)−b(St))|S0=s0]for any function b:States→ℝ. This can be proven by applying the previous lemma.
+The algorithm uses the modified gradient estimatorgi←1N∑n=1N[∑t=0T∇θtln⁡πθ(At,n|St,n)(∑τ=tT(γτRτ,n)−bi(St,n))] and the original REINFORCE algorithm is the special case where bi≡0.
+
+
+=== Actor-critic methods ===
+
+If bi is chosen well, such that bi(St)≈∑τ=tT(γτRτ)=γtVπθi(St), this could significantly decrease variance in the gradient estimation. That is, the baseline should be as close to the value function Vπθi(St) as possible, approaching the ideal of:∇θJ(θ)=𝔼πθ[∑t=0T∇θln⁡πθ(At|St)(∑τ=tT(γτRτ)−γtVπθ(St))|S0=s0]Note that, as the policy πθt updates, the value function Vπθi(St) updates as well, so the baseline should also be updated. One common approach is to train a separate function that estimates the value function, and use that as the baseline. This is one of the actor-critic methods, where the policy function is the actor and the value function is the critic.
+The Q-function Qπ can also be used as the critic, since∇θJ(θ)=Eπθ[∑0≤t≤Tγt∇θln⁡πθ(At|St)⋅Qπθ(St,At)|S0=s0] by a similar argument using the tower law.
+Subtracting the value function as a baseline, we find that the advantage function Aπ(S,A)=Qπ(S,A)−Vπ(S) can be used as the critic as well:∇θJ(θ)=Eπθ[∑0≤t≤Tγt∇θln⁡πθ(At|St)⋅Aπθ(St,At)|S0=s0]In summary, there are many unbiased estimators for ∇θJθ, all in the form of: ∇θJ(θ)=Eπθ[∑0≤t≤T∇θln⁡πθ(At|St)⋅Ψt|S0=s0] where Ψt is any linear sum of the following terms:
+
+∑0≤τ≤T(γτRτ): never used.
+γt∑t≤τ≤T(γτ−tRτ): used by the REINFORCE algorithm.
+γt∑t≤τ≤T(γτ−tRτ)−b(St): used by the REINFORCE with baseline algorithm.
+γt(Rt+γVπθ(St+1)−Vπθ(St)): 1-step TD learning.
+γtQπθ(St,At).
+γtAπθ(St,At).
+Some more possible Ψt are as follows, with very similar proofs.
+
+γt(Rt+γRt+1+γ2Vπθ(St+2)−Vπθ(St)): 2-step TD learning.
+γt(∑k=0n−1γkRt+k+γnVπθ(St+n)−Vπθ(St)): n-step TD learning.
+γt∑n=1∞λn−11−λ⋅(∑k=0n−1γkRt+k+γnVπθ(St+n)−Vπθ(St)): TD(λ) learning, also known as GAE (generalized advantage estimate). This is obtained by an exponentially decaying sum of the n-step TD learning ones.
+
+
+== Natural policy gradient ==
+
+The natural policy gradient method is a variant of the policy gradient method, proposed by Sham Kakade in 2001. Unlike standard policy gradient methods, which depend on the choice of parameters θ (making updates coordinate-dependent), the natural policy gradient aims to provide a coordinate-free update, which is geometrically "natural".
+
+
+=== Motivation ===
+Standard policy gradient updates θi+1=θi+α∇θJ(θi) solve a constrained optimization problem:{maxθi+1J(θi)+(θi+1−θi)T∇θJ(θi)‖θi+1−θi‖≤α⋅‖∇θJ(θi)‖
+While the objective (linearized improvement) is geometrically meaningful, the Euclidean constraint ‖θi+1−θi‖ introduces coordinate dependence. To address this, the natural policy gradient replaces the Euclidean constraint with a Kullback–Leibler divergence (KL) constraint:{maxθi+1J(θi)+(θi+1−θi)T∇θJ(θi)D¯KL(πθi+1‖πθi)≤ϵwhere the KL divergence between two policies is averaged over the state distribution under policy πθi. That is,D¯KL(πθi+1‖πθi):=𝔼s∼πθi[DKL(πθi+1(⋅|s)‖πθi(⋅|s))] This ensures updates are invariant to invertible affine parameter transformations.
+
+
+=== Fisher information approximation ===
+For small ϵ, the KL divergence is approximated by the Fisher information metric:D¯KL(πθi+1‖πθi)≈12(θi+1−θi)TF(θi)(θi+1−θi)where F(θ) is the Fisher information matrix of the policy, defined as:F(θ)=𝔼s,a∼πθ[∇θln⁡πθ(a|s)(∇θln⁡πθ(a|s))T] This transforms the problem into a problem in quadratic programming, yielding the natural policy gradient update:θi+1=θi+αF(θi)−1∇θJ(θi)The step size α is typically adjusted to maintain the KL constraint, with α≈2ϵ(∇θJ(θi))TF(θi)−1∇θJ(θi).
+Inverting F(θ) is computationally intensive, especially for high-dimensional parameters (e.g., neural networks). Practical implementations often use approximations.
+
+
+== Trust Region Policy Optimization (TRPO) ==
+
+Trust Region Policy Optimization (TRPO) is a policy gradient method that extends the natural policy gradient approach by enforcing a trust region constraint on policy updates. Developed by Schulman et al. in 2015, TRPO improves upon the natural policy gradient method.
+The natural gradient descent is theoretically optimal, if the objective is truly a quadratic function, but this is only an approximation. TRPO's line search and KL constraint attempts to restrict the solution to within a "trust region" in which this approximation does not break down. This makes TRPO more robust in practice.
+
+
+=== Formulation ===
+Like natural policy gradient, TRPO iteratively updates the policy parameters θ by solving a constrained optimization problem specified coordinate-free:{maxθL(θ,θi)D¯KL(πθ‖πθi)≤ϵwhere
+
+L(θ,θi)=𝔼s,a∼πθi[πθ(a|s)πθi(a|s)Aπθi(s,a)] is the surrogate advantage, measuring the performance of πθ relative to the old policy πθi.
+ϵ is the trust region radius.
+Note that in general, other surrogate advantages are possible:L(θ,θi)=𝔼s,a∼πθi[πθ(a|s)πθi(a|s)Ψπθi(s,a)]where Ψ is any linear sum of the previously mentioned type. Indeed, OpenAI recommended using the Generalized Advantage Estimate, instead of the plain advantage Aπθ.
+The surrogate advantage L(θ,θt) is designed to align with the policy gradient ∇θJ(θ). Specifically, when θ=θt, ∇θL(θ,θt) equals the policy gradient derived from the advantage function:
+∇θJ(θ)=𝔼(s,a)∼πθ[∇θln⁡πθ(a|s)⋅Aπθ(s,a)]=∇θL(θ,θt)However, when θ≠θi, this is not necessarily true. Thus it is a "surrogate" of the real objective.
+As with natural policy gradient, for small policy updates, TRPO approximates the surrogate advantage and KL divergence using Taylor expansions around θt:L(θ,θi)≈gT(θ−θi),D¯KL(πθ‖πθi)≈12(θ−θi)TH(θ−θi),  
+where:  
+
+g=∇θL(θ,θi)|θ=θi is the policy gradient.
+F=∇θ2D¯KL(πθ‖πθi)|θ=θi is the Fisher information matrix.
+This reduces the problem to a quadratic optimization, yielding the natural policy gradient update:  
+θi+1=θi+2ϵgTF−1gF−1g.So far, this is essentially the same as natural gradient method. However, TRPO improves upon it by two modifications:
+
+Use conjugate gradient method to solve for x in Fx=g iteratively without explicit matrix inversion.
+Use backtracking line search to ensure the trust-region constraint is satisfied. Specifically, it backtracks the step size to ensure the KL constraint and policy improvement. That is, it tests each of the following test-solutionsθi+1=θi+2ϵxTFxx,θi+α2ϵxTFxx,θi+α22ϵxTFxx,… until it finds one that both satisfies the KL constraint D¯KL(πθi+1‖πθi)≤ϵ and results in a higher L(θi+1,θi)≥L(θi,θi). Here, α∈(0,1) is the backtracking coefficient.
+
+
+== Proximal Policy Optimization (PPO) ==
+
+A further improvement is proximal policy optimization (PPO), which avoids even computing F(θ) and F(θ)−1 via a first-order approximation using clipped probability ratios.
+Specifically, instead of maximizing the surrogate advantagemaxθL(θ,θt)=𝔼s,a∼πθt[πθ(a|s)πθt(a|s)Aπθt(s,a)] under a KL divergence constraint, it directly inserts the constraint into the surrogate advantage:maxθ𝔼s,a∼πθt[{min⁡(πθ(a|s)πθt(a|s),1+ϵ)Aπθt(s,a) if Aπθt(s,a)>0max⁡(πθ(a|s)πθt(a|s),1−ϵ)Aπθt(s,a) if Aπθt(s,a)<0] and PPO maximizes the surrogate advantage by stochastic gradient descent, as usual.
+In words, gradient-ascending the new surrogate advantage function means that, at some state s,a, if the advantage is positive: Aπθt(s,a)>0, then the gradient should direct θ towards the direction that increases the probability of performing action a under the state s. However, as soon as θ has changed so much that πθ(a|s)≥(1+ϵ)πθt(a|s), then the gradient should stop pointing it in that direction. And similarly if Aπθt(s,a)<0. Thus, PPO avoids pushing the parameter update too hard, and avoids changing the policy too much.
+To be more precise, to update θt to θt+1 requires multiple update steps on the same batch of data. It would initialize θ=θt, then repeatedly apply gradient descent (such as the Adam optimizer) to update θ until the surrogate advantage has stabilized. It would then assign θt+1 to θ, and do it again.
+During this inner-loop, the first update to θ would not hit the 1−ϵ,1+ϵ bounds, but as θ is updated further and further away from θt, it eventually starts hitting the bounds. For each such bound hit, the corresponding gradient becomes zero, and thus PPO avoid updating θ too far away from θt.
+This is important, because the surrogate loss assumes that the state-action pair s,a is sampled from what the agent would see if the agent runs the policy πθt, but policy gradient should be on-policy. So, as θ changes, the surrogate loss becomes more and more off-policy. This is why keeping θ proximal to θt is necessary.
+If there is a reference policy πref that the trained policy should not diverge too far from, then additional KL divergence penalty can be added:−β𝔼s,a∼πθt[log⁡(πθ(a|s)πref(a|s))]where β adjusts the strength of the penalty. This has been used in training reasoning language models with reinforcement learning from human feedback. The KL divergence penalty term can be estimated with lower variance using the equivalent form (see f-divergence for details):−β𝔼s,a∼πθt[log⁡(πθ(a|s)πref(a|s))+πref(a|s)πθ(a|s)−1]
+
+
+=== Group Relative Policy Optimization (GRPO) ===
+
+The Group Relative Policy Optimization (GRPO) is a minor variant of PPO that omits the value function estimator V. Instead, for each state s, it samples multiple actions a1,…,aG from the policy πθt, then calculate the group-relative advantageAπθt(s,aj)=r(s,aj)−μσ where μ,σ are the mean and standard deviation of r(s,a1),…,r(s,aG). That is, it is the standard score of the rewards.
+Then, it maximizes the PPO objective, averaged over all actions:maxθ1G∑i=1G𝔼(s,a1,…,aG)∼πθt[{min⁡(πθ(ai|s)πθt(ai|s),1+ϵ)Aπθt(s,ai) if Aπθt(s,ai)>0max⁡(πθ(ai|s)πθt(ai|s),1−ϵ)Aπθt(s,ai) if Aπθt(s,ai)<0]Intuitively, each policy update step in GRPO makes the policy more likely to respond to each state with an action that performed relatively better than other actions tried at that state, and less likely to respond with one that performed relatively worse.
+As before, the KL penalty term can be applied to encourage the trained policy to stay close to a reference policy. GRPO was first proposed in the context of training reasoning language models by researchers at DeepSeek.
+
+
+== Policy Optimization and the Mirror Descent perspective (MDPO) ==
+
+Methods like TRPO, PPO and natural policy gradient share a common idea - while the policy should be updated in the direction of the policy gradient, the update should be done in a safe and stable manner, typically measured by some distance with respect to the policy before the update.
+A similar notion of update stability is found in proximal convex optimization techniques like Mirror Descent. There, 𝐱, the proposed minimizer of f in some constraint set 𝒞, is iteratively updated in the direction of the gradient ∇f, with a proximity penalty with respect to the current 𝐱t measured by some Bregman divergence Bω, which can formalized by the following formula:𝐱t+1∈arg⁡min𝐱∈𝒞∇f(𝐱t)T(𝐱−𝐱t)+1ηtBω(x,xt), where  ηt controls the proximity between consecutive iterates, similar to the learning rate in gradient descent.
+This leads to reconsidering the policy update procedure as an optimization procedure aimed at finding an optimal policy, in the (non-convex) optimization landscape of the underlying Markov decision process (MDP). This optimization viewpoint of using the policy gradient is termed Mirror Descent Policy Optimization (MDPO), leading to the following update when the KL is the chosen Bregman divergence:πt+1∈arg⁡maxπ𝔼s,a∼π[Aπt(s,a)]+1ηtDKL(π||πt)With a parameterized policy πθ, the MDPO loss becomes:maxθL(θ,θt)=𝔼s,a∼πθt[πθ(a|s)πθt(a|s)Aπθt(s,a)]+1ηtDKL(πθ||πθt)This objective can be used together with other common techniques like the clipping done in PPO. In fact, the KL divergence penalty also appears in the original PPO paper, suggesting the MDPO perspective as a theoretical unification of the main derivation concepts behind many concurrent policy gradient techniques.
+
+
+== See also ==
+Reinforcement learning
+Deep reinforcement learning
+Actor-critic method
+
+
+== References ==
+
+Sutton, Richard S.; Barto, Andrew G. (2018). Reinforcement learning: an introduction. Adaptive computation and machine learning series (2 ed.). Cambridge, Massachusetts: The MIT Press. ISBN 978-0-262-03924-6.
+Bertsekas, Dimitri P. (2019). Reinforcement learning and optimal control (2 ed.). Belmont, Massachusetts: Athena Scientific. ISBN 978-1-886529-39-7.
+Grossi, Csaba (2010). Algorithms for Reinforcement Learning. Synthesis Lectures on Artificial Intelligence and Machine Learning (1 ed.). Cham: Springer International Publishing. ISBN 978-3-031-00423-0.
+Mohamed, Shakir; Rosca, Mihaela; Figurnov, Michael; Mnih, Andriy (2020). "Monte Carlo Gradient Estimation in Machine Learning". Journal of Machine Learning Research. 21 (132): 1–62. arXiv:1906.10652. ISSN 1533-7928.
+
+
+== External links ==
+Weng, Lilian (2018-04-08). "Policy Gradient Algorithms". lilianweng.github.io. Retrieved 2025-01-25.
+"Vanilla Policy Gradient — Spinning Up documentation". spinningup.openai.com. Retrieved 2025-01-25.

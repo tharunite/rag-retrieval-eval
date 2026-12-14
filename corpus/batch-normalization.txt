@@ -1,0 +1,155 @@
+TITLE: Batch normalization
+SOURCE: https://en.wikipedia.org/wiki/Batch_normalization
+LICENSE: CC BY-SA 4.0 (Wikipedia contributors)
+RETRIEVED: 2026-12-14
+
+In artificial neural networks, batch normalization (also known as batch norm) is a normalization technique used to make training faster and more stable by adjusting the inputs to each layer—re-centering them around zero and re-scaling them to a standard size. It was introduced by Sergey Ioffe and Christian Szegedy in 2015.
+Experts still debate why batch normalization works so well. It was initially thought to tackle internal covariate shift, a problem where parameter initialization and changes in the distribution of the inputs of each layer affect the learning rate of the network. However, newer research suggests it does not fix this shift but instead smooths the objective function—a mathematical guide the network follows to improve—enhancing performance. In very deep networks, batch normalization can initially cause a severe gradient explosion—where updates to the network grow uncontrollably large—but this is managed with shortcuts called skip connections in residual networks. Another theory is that batch normalization adjusts data by handling its size and path separately, speeding up training.
+
+
+== Internal covariate shift ==
+Each layer in a neural network has inputs that follow a specific distribution, which shifts during training due to two main factors: the random starting values of the network’s settings (parameter initialization) and the natural variation in the input data. This shifting pattern affecting the inputs to the network’s inner layers is called internal covariate shift. While a strict definition is not fully agreed upon, experiments show that it involves changes in the means and variances of these inputs during training.
+Batch normalization was first developed to address internal covariate shift. During training, as the parameters of preceding layers adjust, the distribution of inputs to the current layer changes accordingly, such that the current layer needs to constantly readjust to new distributions. This issue is particularly severe in deep networks, because small changes in shallower hidden layers will be amplified as they propagate within the network, resulting in significant shift in deeper hidden layers. Batch normalization was proposed to reduce these unwanted shifts to speed up training and produce more reliable models.
+Beyond possibly tackling internal covariate shift, batch normalization offers several additional advantages. It allows the network to use a higher learning rate—a setting that controls how quickly the network learns—without causing problems like vanishing or exploding gradients, where updates become too small or too large. It also appears to have a regularizing effect, improving the network’s ability to generalize to new data, reducing the need for dropout, a technique used to prevent overfitting (when a model learns the training data too well and fails on new data). Additionally, networks using batch normalization are less sensitive to the choice of starting settings or learning rates, making them more robust and adaptable.
+
+
+== Procedures ==
+
+
+=== Transformation ===
+In a neural network, batch normalization is achieved through a normalization step that fixes the means and variances of each layer's inputs. Ideally, the normalization would be conducted over the entire training set, but to use this step jointly with stochastic optimization methods, it is impractical to use the global information. Thus, normalization is restrained to each mini-batch in the training process.
+Let us use B to denote a mini-batch of size m of the entire training set. The empirical mean and variance of B could thus be denoted as
+μB=1m∑i=1mxi and σB2=1m∑i=1m(xi−μB)2.
+For a layer of the network with d-dimensional input, x=(x(1),...,x(d)), each dimension of its input is then normalized (i.e. re-centered and re-scaled) separately,
+x̂i(k)=xi(k)−μB(k)(σB(k))2+ϵ, where k∈[1,d] and  i∈[1,m]; μB(k) and σB(k) are the per-dimension mean and standard deviation, respectively.
+ϵ is added in the denominator for numerical stability and is an arbitrarily small positive constant. The resulting normalized activation x̂(k) have zero mean and unit variance, if ϵ is not taken into account. To restore the representation power of the network, a transformation step then follows as
+yi(k)=γ(k)x̂i(k)+β(k),
+where the parameters γ(k) and β(k) are subsequently learned in the optimization process.
+Formally, the operation that implements batch normalization is a transform BNγ(k),β(k):x1...m(k)→y1...m(k) called the Batch Normalizing transform. The output of the BN transform y(k)=BNγ(k),β(k)(x(k)) is then passed to other network layers, while the normalized output  x̂i(k) remains internal to the current layer.
+
+
+=== Backpropagation ===
+The described BN transform is a differentiable operation, and the gradient of the loss l  with respect to the different parameters can be computed directly with the chain rule.
+Specifically, ∂l∂yi(k) depends on the choice of activation function, and the gradient against other parameters could be expressed as a function of ∂l∂yi(k):
+∂l∂x̂i(k)=∂l∂yi(k)γ(k),
+∂l∂γ(k)=∑i=1m∂l∂yi(k)x̂i(k), ∂l∂β(k)=∑i=1m∂l∂yi(k),∂l∂σB(k)2=∑i=1m∂l∂yi(k)(xi(k)−μB(k))(−γ(k)2(σB(k)2+ϵ)−3/2), ∂l∂μB(k)=∑i=1m∂l∂yi(k)−γ(k)σB(k)2+ϵ+∂l∂σB(k)21m∑i=1m(−2)⋅(xi(k)−μB(k)),
+and ∂l∂xi(k)=∂l∂x̂i(k)1σB(k)2+ϵ+∂l∂σB(k)22(xi(k)−μB(k))m+∂l∂μB(k)1m.
+
+
+=== Inference ===
+During the training stage, the normalization steps depend on the mini-batches to ensure efficient and reliable training. However, in the inference stage, this dependence is not useful any more. Instead, the normalization step in this stage is computed with the population statistics such that the output could depend on the input in a deterministic manner. The population mean, E[x(k)], and variance, Var⁡[x(k)], are computed as:
+E[x(k)]=EB[μB(k)], and Var⁡[x(k)]=mm−1EB[(σB(k))2].
+The population statistics thus is a complete representation of the mini-batches.
+The BN transform in the inference step thus becomes
+y(k)=BNγ(k),β(k)inf(x(k))=γ(k)x(k)−E[x(k)]Var⁡[x(k)]+ϵ+β(k),
+where y(k) is passed on to next layers instead of x(k). Since the parameters are fixed in this transformation, the batch normalization procedure is essentially applying a linear transform to the activation function.
+
+
+== Theory ==
+Although batch normalization has become popular due to its strong empirical performance, the working mechanism of the method is not yet well-understood. The explanation made in the original paper was that batch norm works by reducing internal covariate shift, but this has been challenged by more recent work. One experiment trained a VGG-16 network under 3 different training regimes: standard (no batch norm), batch norm, and batch norm with noise added to each layer during training. In the third model, the noise has non-zero mean and non-unit variance, i.e. it explicitly introduces covariate shift. Despite this, it showed similar accuracy to the second model, and both performed better than the first, suggesting that covariate shift is not the reason that batch norm improves performance.
+Using batch normalization causes the items in a batch to no longer be iid, which can lead to difficulties in training due to lower quality gradient estimation.
+
+
+=== Smoothness ===
+One alternative explanation is that the improvement with batch normalization is instead due to producing a smoother parameter space and smoother gradients, as formalized by a smaller Lipschitz constant. 
+Consider two identical networks, one contains batch normalization layers and the other does not, the behaviors of these two networks are then compared. Denote the loss functions as L̂ and L, respectively. Let the input to both networks be x, and the output be y, for which y=Wx, where W is the layer weights. For the second network, y additionally goes through a batch normalization layer. Denote the normalized activation as ŷ, which has zero mean and unit variance. Let the transformed activation be z=γŷ+β, and suppose γ and β are constants. Finally, denote the standard deviation over a mini-batch yĵ∈ℝm as σj.
+First, it can be shown that the gradient magnitude of a batch normalized network, ||▽yiL̂||, is bounded, with the bound expressed as
+||▽yiL̂||2≤γ2σj2(||▽yiL||2−1m⟨1,▽yiL⟩2−1m⟨▽yiL,ŷj⟩2).
+Since the gradient magnitude represents the Lipschitzness of the loss, this relationship indicates that a batch normalized network could achieve greater Lipschitzness comparatively. Notice that the bound gets tighter when the gradient ▽yiL̂ correlates with the activation yî, which is a common phenomena. The scaling of γ2σj2 is also significant, since the variance is often large.
+Secondly, the quadratic form of the loss Hessian with respect to activation in the gradient direction can be bounded as
+(▽yjL̂)T∂L̂∂yj∂yj(▽yjL̂)≤γ2σ2(∂L̂∂yj)T(∂L∂yj∂yj)(∂L̂∂yj)−γmσ2⟨▽yjL,yĵ⟩||∂L̂∂yj||2.
+The scaling of γ2σj2 indicates that the loss Hessian is resilient to the mini-batch variance, whereas the second term on the right hand side suggests that it becomes smoother when the Hessian and the inner product are non-negative. If the loss is locally convex, then the Hessian is positive semi-definite, while the inner product is positive if gĵ is in the direction towards the minimum of the loss. It could thus be concluded from this inequality that the gradient generally becomes more predictive with the batch normalization layer.
+It then follows to translate the bounds related to the loss with respect to the normalized activation to a bound on the loss with respect to the network weights:
+gĵ≤γ2σj2(gj2−mμgj2−λ2⟨▽yjL,ŷj⟩2), where gj=max||X||≤λ||▽WL||2 and ĝj=max||X||≤λ||▽WL̂||2.
+In addition to the smoother landscape, it is further shown that batch normalization could result in a better initialization with the following inequality:
+||W0−Ŵ∗||2≤||W0−W∗||2−1||W∗||2(||W∗||2−⟨W∗,W0⟩)2, where W∗ and Ŵ∗ are the local optimal weights for the two networks, respectively.
+Some scholars argue that the above analysis cannot fully capture the performance of batch normalization, because the proof only concerns the largest eigenvalue, or equivalently, one direction in the landscape at all points. It is suggested that the complete eigenspectrum needs to be taken into account to make a conclusive analysis.
+
+
+=== Measure ===
+Since it is hypothesized that batch normalization layers could reduce internal covariate shift, an experiment is set up to measure quantitatively how much covariate shift is reduced. First, the notion of internal covariate shift needs to be defined mathematically. Specifically, to quantify the adjustment that a layer's parameters make in response to updates in previous layers, the correlation between the gradients of the loss before and after all previous layers are updated is measured, since gradients could capture the shifts from the first-order training method. If the shift introduced by the changes in previous layers is small, then the correlation between the gradients would be close to 1.
+The correlation between the gradients are computed for four models: a standard VGG network, a VGG network with batch normalization layers, a 25-layer deep linear network (DLN) trained with full-batch gradient descent, and a DLN network with batch normalization layers. Interestingly, it is shown that the standard VGG and DLN models both have higher correlations of gradients compared with their counterparts, indicating that the additional batch normalization layers are not reducing internal covariate shift.
+
+
+=== Vanishing/exploding gradients ===
+Even though batch norm was originally introduced to alleviate gradient vanishing or explosion problems, a deep batch norm network in fact suffers from gradient explosion at initialization time, no matter what it uses for nonlinearity. Thus, the optimization landscape is very far from smooth for a randomly initialized, deep batch norm network.
+More precisely, if the network has L layers, then the gradient of the first layer weights has norm >cλL for some λ>1,c>0 depending only on the nonlinearity.
+For any fixed nonlinearity, λ decreases as the batch size increases. For example, for ReLU, λ decreases to π/(π−1)≈1.467 as the batch size tends to infinity.
+Practically, this means deep batch norm networks are untrainable.
+This is only relieved by skip connections in the fashion of residual networks.
+This gradient explosion on the surface contradicts the smoothness property explained in the previous section, but in fact they are consistent. The previous section studies the effect of inserting a single batch norm in a network, while the gradient explosion depends on stacking batch norms typical of modern deep neural networks.
+
+
+=== Decoupling ===
+Another possible reason for the success of batch normalization is that it decouples the length and direction of the weight vectors and thus facilitates better training.
+By interpreting batch norm as a reparametrization of weight space, it can be shown that the length and the direction of the weights are separated and can thus be trained separately. For a particular neural network unit with input x and weight vector w, denote its output as f(w)=Ex[ϕ(xTw)], where ϕ is the activation function, and denote S=E[xxT]. Assume that E[x]=0, and that the spectrum of the matrix S is bounded as 0<μ=λmin(S), L=λmax(S)<∞, such that S is symmetric positive definite. Adding batch normalization to this unit thus results in
+fBN(w,γ,β)=Ex[ϕ(BN(xTw))]=Ex[ϕ(γ(xTw−Ex[xTw]varx[xTw]1/2)+β)], by definition.
+The variance term can be simplified such that varx[xTw]=wTSw. Assume that x has zero mean and β can be omitted, then it follows that
+fBN(w,γ)=Ex[ϕ(γxTw(wTSw)1/2)], where (wTSw)12 is the induced norm of S, ||w||s.
+Hence, it could be concluded that fBN(w,γ)=Ex[ϕ(xTw~)], where w~=γw||w||s, and γ and w account for its length and direction separately. This property could then be used to prove the faster convergence of problems with batch normalization.
+
+
+== Linear convergence ==
+
+
+=== Least-square problem ===
+With the reparametrization interpretation, it could then be proved that applying batch normalization to the ordinary least squares problem achieves a linear convergence rate in gradient descent, which is faster than the regular gradient descent with only sub-linear convergence.
+Denote the objective of minimizing an ordinary least squares problem as
+minw~∈RdfOLS(w~)=minw~∈Rd(Ex,y[(y−xTw~)2])=minw~∈Rd(2uTw~+w~TSw~), where u=E[−yx] and S=E[xxT].
+Since w~=γw||w||s, the objective thus becomes
+minw∈Rd∖{0},γ∈RfOLS(w,γ)=minw∈Rd∖{0},γ∈R(2γuTw||w||S+γ2), where 0 is excluded to avoid 0 in the denominator.
+Since the objective is convex with respect to γ, its optimal value could be calculated by setting the partial derivative of the objective against γ to 0. The objective could be further simplified to be
+minw∈Rd∖{0}ρ(w)=minw∈Rd∖{0}(−wTuuTwwTSw).
+Note that this objective is a form of the generalized Rayleigh quotient
+ρ~(w)=wTBwwTAw, where B∈Rd×d is a symmetric matrix and A∈Rd×d is a symmetric positive definite matrix.
+It is proven that the gradient descent convergence rate of the generalized Rayleigh quotient is
+λ1−ρ(wt+1)ρ(wt+1−λ2)≤(1−λ1−λ2λ1−λmin)2tλ1−ρ(wt)ρ(wt)−λ2, where λ1 is the largest eigenvalue of B, λ2 is the second largest eigenvalue of B, and λmin is the smallest eigenvalue of B.
+In our case, B=uuT is a rank one matrix, and the convergence result can be simplified accordingly. Specifically, consider gradient descent steps of the form wt+1=wt−ηt▽ρ(wt) with step size ηt=wtTSwt2L|ρ(wt)|, and starting from ρ(w0)≠0, then
+ρ(wt)−ρ(w∗)≤(1−μL)2t(ρ(w0)−ρ(w∗)).
+
+
+=== Learning halfspace problem ===
+The problem of learning halfspaces refers to the training of the Perceptron, which is the simplest form of neural network. The optimization problem in this case is
+minw~∈RdfLH(w~)=Ey,x[ϕ(zTw~)], where z=−yx and ϕ is an arbitrary loss function.
+Suppose that ϕ is infinitely differentiable and has a bounded derivative. Assume that the objective function fLH is ζ-smooth, and that a solution α∗=argminα||▽f(αw)||2 exists and is bounded such that −∞<α∗<∞. Also assume z is a multivariate normal random variable. With the Gaussian assumption, it can be shown that all critical points lie on the same line, for any choice of loss function ϕ. Specifically, the gradient of fLH could be represented as
+▽w~fLH(w~)=c1(w~)u+c2(w~)Sw~, where  c1(w~)=Ez[ϕ(1)(zTw~)]−Ez[ϕ(2)(zTw~)](uTw~), c2(w~)=Ez[ϕ(2)(zTw~)], and ϕ(i) is the i-th derivative of ϕ.
+By setting the gradient to 0, it thus follows that the bounded critical points w~∗ can be expressed as w~∗=g∗S−1u, where g∗ depends on w~∗ and ϕ. Combining this global property with length-direction decoupling, it could thus be proved that this optimization problem converges linearly.
+First, a variation of gradient descent with batch normalization, Gradient Descent in Normalized Parameterization (GDNP), is designed for the objective function minw∈Rd∖{0},γ∈RfLH(w,γ), such that the direction and length of the weights are updated separately. Denote the stopping criterion of GDNP as
+h(wt,γt)=Ez[ϕ′(zTw~t)](uTwt)−Ez[ϕ″(zTw~t)](uTwt)2.
+Let the step size be
+st=s(wt,γt)=−||wt||S3Lgth(wt,γt).
+For each step, if h(wt,γt)≠0, then update the direction as
+wt+1=wt−st▽wf(wt,γt).
+Then update the length according to
+γt=Bisection(Ts,f,wt), where Bisection() is the classical bisection algorithm, and Ts is the total iterations ran in the bisection step.
+Denote the total number of iterations as Td, then the final output of GDNP is
+w~Td=γTdwTd||wTd||S.
+The GDNP algorithm thus slightly modifies the batch normalization step for the ease of mathematical analysis.
+It can be shown that in GDNP, the partial derivative of fLH against the length component converges to zero at a linear rate, such that
+(∂γfLH(wt,at(Ts))2≤2−Tsζ|bt(0)−at(0)|μ2, where at(0) and bt0 are the two starting points of the bisection algorithm on the left and on the right, correspondingly.
+Further, for each iteration, the norm of the gradient of fLH with respect to w converges linearly, such that
+||wt||S2||▽fLH(wt,gt)||S−12≤(1−μL)2tΦ2γt2(ρ(w0)−ρ∗).
+Combining these two inequalities, a bound could thus be obtained for the gradient with respect to w~Td:
+||▽w~f(w~Td)||2≤(1−μL)2TdΦ2(ρ(w0)−ρ∗)+2−Tsζ|bt(0)−at(0)|μ2, such that the algorithm is guaranteed to converge linearly.
+Although the proof stands on the assumption of Gaussian input, it is also shown in experiments that GDNP could accelerate optimization without this constraint.
+
+
+=== Neural networks ===
+Consider a multilayer perceptron (MLP) with one hidden layer and m hidden units with mapping from input x∈Rd to a scalar output described as
+Fx(W~,Θ)=∑i=1mθiϕ(xTw~(i)), where w~(i) and θi are the input and output weights of unit i correspondingly, and ϕ is the activation function and is assumed to be a tanh function.
+The input and output weights could then be optimized with
+minW~,Θ(fNN(W~,Θ)=Ey,x[l(−yFx(W~,Θ))]), where l is a loss function, W~={w~(1),...,w~(m)}, and Θ={θ(1),...,θ(m)}.
+Consider fixed Θ and optimizing only W~, it can be shown that the critical points of fNN(W~) of a particular hidden unit i, ŵ(i), all align along one line depending on incoming information into the hidden layer, such that
+ŵ(i)=ĉ(i)S−1u, where ĉ(i)∈R is a scalar, i=1,...,m.
+This result could be proved by setting the gradient of fNN to zero and solving the system of equations.
+Apply the GDNP algorithm to this optimization problem by alternating optimization over the different hidden units. Specifically, for each hidden unit, run GDNP to find the optimal W and γ. With the same choice of stopping criterion and stepsize, it follows that
+||▽w~(i)f(w~t(i))||S−12≤(1−μL)2tC(ρ(w0)−ρ∗)+2−Ts(i)ζ|bt(0)−at(0)|μ2.
+Since the parameters of each hidden unit converge linearly, the whole optimization problem has a linear rate of convergence.
+
+
+== References ==
+
+
+== Further reading ==
+Ioffe, Sergey; Szegedy, Christian (2015). "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift", ICML'15: Proceedings of the 32nd International Conference on International Conference on Machine Learning - Volume 37, July 2015 Pages 448–456
+Simonyan, Karen; Zisserman, Andrew (2014). "Very Deep Convolutional Networks for Large-Scale Image Recognition". arXiv:1409.1556 [cs.CV].
